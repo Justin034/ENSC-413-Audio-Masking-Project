@@ -1,6 +1,6 @@
 import torch
 import soundfile as sf
-import numpy as np
+import librosa
 from pathlib import Path
 from model import UNetArch
 
@@ -21,10 +21,8 @@ def run_batch_inference(input_folder, output_folder):
     win = torch.hann_window(n_fft).to(device)
 
     for wav_path in input_dir.glob("*.wav"):
-        data, sr = sf.read(wav_path)
-        # stereo audio to mono
-        if len(data.shape) > 1: 
-            data = np.mean(data, axis=1)
+        # load as 16 kHz mono to match training
+        data, sr = librosa.load(wav_path, sr=16000, mono=True)
         waveform = torch.FloatTensor(data).to(device)
 
         # data -> STFT and apply model

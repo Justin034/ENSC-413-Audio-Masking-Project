@@ -22,7 +22,7 @@ data0 = data0.astype(np.float32)
 data1 = data1.astype(np.float32)
 data2 = data2.astype(np.float32)
 
-min_len = min(len(data0), len(data2))
+min_len = min(len(data0), len(data1), len(data2))
 data0 = data0[:min_len]
 data1 = data1[:min_len]
 data2 = data2[:min_len]
