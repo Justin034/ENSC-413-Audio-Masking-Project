@@ -45,7 +45,6 @@ Unlike a full U-Net, it does not downsample. This keeps latency low enough for r
 | `test input/` | Speech + noise (model input) |
 | `test output/` | Denoised speech (model output, prefixed `denoised_`) |
 | `Images/` | Figures used in this README |
-| `Old Rendition/` | Earlier approach (Keras keyboard-click detector). Not used by the current system |
 
 ---
 
