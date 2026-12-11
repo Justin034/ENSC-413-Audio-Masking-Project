@@ -13,7 +13,7 @@ LEARNING_RATE = 3e-4
 EARLY_STOP_PATIENCE = 7
 MIN_DELTA = 1e-4
 
-class Dataset(Dataset):
+class NoisyDataset(Dataset):
     # setting up vars. for clean and noisy files
     def __init__(self, clean_dir, noise_dir, sr=16000, duration=3):
         self.clean_files = sorted(list(Path(clean_dir).glob("*.wav")))
@@ -84,7 +84,7 @@ def train():
     print(f"Training on: {device}")
 
     # loading dataset with 90/10 split
-    full_data = Dataset("../data/train/clean", "../train_noise_2", duration=3)
+    full_data = NoisyDataset("../data/train/clean", "../train_noise_2", duration=3)
     train_size = int(0.9 * len(full_data))
     val_size = len(full_data) - train_size
     train_data, val_data = random_split(full_data, [train_size, val_size])

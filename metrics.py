@@ -3,7 +3,11 @@ import numpy as np
 import librosa
 from tqdm import tqdm
 from pystoi import stoi
-from pesq import pesq
+
+try:
+    from pesq import pesq
+except ImportError:
+    pesq = None
 
 CLEAN_DIR = "test clean"
 DENOISED_DIR = "test output"
@@ -24,10 +28,12 @@ def calculate_metrics(clean, denoised, sr):
     stoi_score = stoi(clean, denoised, sr, extended=False)
 
     # PESQ
-    try:
-        pesq_score = pesq(sr, clean, denoised, 'wb')
-    except Exception:
-        pesq_score = np.nan
+    pesq_score = np.nan
+    if pesq is not None:
+        try:
+            pesq_score = pesq(sr, clean, denoised, 'wb')
+        except Exception:
+            pass
 
     return snr, stoi_score, pesq_score
 
@@ -62,7 +68,7 @@ def main():
         results.append((snr, stoi_val, pesq_val))
         
         # add individual file row to report
-        pesq_str = f"{pesq_val:.4f}" if not np.isnan(pesq_val) else "Error"
+        pesq_str = f"{pesq_val:.4f}" if not np.isnan(pesq_val) else ("N/A" if pesq is None else "Error")
         line = f"{filename[:40]:<40} | {snr:>8.2f} | {stoi_val:>8.4f} | {pesq_str:>8}"
         report_lines.append(line)
 
@@ -72,13 +78,15 @@ def main():
         # filter NaN for PESQ
         avg_snr = np.nanmean(results_array[:, 0])
         avg_stoi = np.nanmean(results_array[:, 1])
-        avg_pesq = np.nanmean(results_array[:, 2])
+        pesq_col = results_array[:, 2]
+        avg_pesq_str = f"{np.nanmean(pesq_col):.4f}" if not np.all(np.isnan(pesq_col)) else "N/A"
 
         report_lines.append("-" * 70)
-        report_lines.append(f"{'AVERAGE':<40} | {avg_snr:>8.2f} | {avg_stoi:>8.4f} | {avg_pesq:>8.4f}")
+        report_lines.append(f"{'AVERAGE':<40} | {avg_snr:>8.2f} | {avg_stoi:>8.4f} | {avg_pesq_str:>8}")
         report_lines.append("=" * 70)
 
     # write to text file
+    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
     with open(OUTPUT_FILE, "w") as f:
         f.write("\n".join(report_lines))
 
